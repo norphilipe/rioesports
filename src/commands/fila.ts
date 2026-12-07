@@ -12,7 +12,12 @@ import type { Command } from "./types.js";
  * Fila em memória, uma por canal. É reiniciada se o bot reiniciar.
  * A próxima etapa é guardar filas e partidas no Supabase.
  */
-const queues = new Map<string, string[]>();
+interface Queue {
+  id: string;
+  players: string[];
+}
+
+const queues = new Map<string, Queue>();
 
 const PREFIX = "fila";
 
@@ -29,14 +34,14 @@ function list(players: string[]): string {
   return players.length ? players.map((id, i) => `${i + 1}. ${userMention(id)}`).join("\n") : "Ninguém ainda.";
 }
 
-function queueMessage(players: string[], size: number) {
+function queueMessage({ id, players }: Queue, size: number) {
   const embed = new EmbedBuilder()
     .setTitle(`Fila RJVALS (${players.length}/${size})`)
     .setDescription(list(players))
     .setColor(0x22d3ee);
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId(`${PREFIX}:entrar`).setLabel("Entrar").setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId(`${PREFIX}:sair`).setLabel("Sair").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(`${PREFIX}:entrar:${id}`).setLabel("Entrar").setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId(`${PREFIX}:sair:${id}`).setLabel("Sair").setStyle(ButtonStyle.Secondary),
   );
   return { embeds: [embed], components: [row] };
 }
@@ -48,15 +53,25 @@ export const fila: Command = {
   buttonPrefix: PREFIX,
 
   async execute(interaction, config) {
-    const players = queues.get(interaction.channelId) ?? [];
-    queues.set(interaction.channelId, players);
-    await interaction.reply(queueMessage(players, config.queueSize));
+    // Se já houver fila no canal, ela é reaberta neste novo painel (com os mesmos jogadores)
+    // e os botões do painel antigo deixam de valer.
+    const players = queues.get(interaction.channelId)?.players ?? [];
+    const queue: Queue = { id: interaction.id, players };
+    queues.set(interaction.channelId, queue);
+    await interaction.reply(queueMessage(queue, config.queueSize));
   },
 
   async handleButton(interaction, config) {
-    const action = interaction.customId.split(":")[1];
-    const players = queues.get(interaction.channelId) ?? [];
-    queues.set(interaction.channelId, players);
+    const [, action, queueId] = interaction.customId.split(":");
+    const queue = queues.get(interaction.channelId);
+    if (!queue || queue.id !== queueId) {
+      await interaction.reply({
+        content: "Este painel não vale mais: a fila foi encerrada ou reaberta em outra mensagem. Use /fila para ver a atual.",
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+    const { players } = queue;
     const userId = interaction.user.id;
     const inQueue = players.includes(userId);
 
@@ -77,11 +92,13 @@ export const fila: Command = {
     }
 
     if (players.length < config.queueSize) {
-      await interaction.update(queueMessage(players, config.queueSize));
+      await interaction.update(queueMessage(queue, config.queueSize));
       return;
     }
 
-    const drawn = shuffle(players.splice(0, config.queueSize));
+    // Encerra a fila antes de qualquer await, para cliques simultâneos não caírem nela.
+    queues.delete(interaction.channelId);
+    const drawn = shuffle(players);
     const half = config.queueSize / 2;
     const embed = new EmbedBuilder()
       .setTitle("Partida formada!")
@@ -92,6 +109,5 @@ export const fila: Command = {
       )
       .setFooter({ text: "Times sorteados. Use /fila para abrir uma nova fila." });
     await interaction.update({ embeds: [embed], components: [] });
-    queues.delete(interaction.channelId);
   },
 };
