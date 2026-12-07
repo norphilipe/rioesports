@@ -2,7 +2,7 @@
   "name": "rjvals",
   "version": "0.1.0",
   "private": true,
-  "description": "RJVALS: bot de Discord para partidas customizadas de esports.",
+  "description": "RJVALS: plataforma de torneios de esports no Discord.",
   "type": "module",
   "engines": {
     "node": "22.x"

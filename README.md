@@ -1,6 +1,6 @@
 # RJVALS
 
-Bot de Discord para partidas customizadas de esports.
+Plataforma de torneios de esports dentro do Discord.
 
 ## Comandos
 
@@ -14,7 +14,7 @@ Nesta primeira versão a fila fica em memória: se o bot reiniciar, as filas abe
 
 ## Configurar o bot no Discord
 
-1. Em <https://discord.com/developers/applications>, abra a aplicação do RJVALS.
+1. Em <https://discord.com/developers/applications>, abra a aplicação RJVALS.
 2. **General Information**: copie o *Application ID* (vai em `DISCORD_CLIENT_ID`).
 3. **Bot**: clique em *Reset Token* e copie o token (vai em `DISCORD_TOKEN`). Guarde só no `.env` ou no painel da hospedagem. Nunca cole em chat nem faça commit.
 4. **Installation** (ou **OAuth2 > URL Generator**): marque os escopos `bot` e `applications.commands`, e as permissões *View Channels*, *Send Messages* e *Embed Links*. Abra o link gerado e adicione o bot ao seu servidor.
@@ -50,5 +50,6 @@ Cada merge na `main` gera um deploy novo automaticamente.
 ## Estrutura
 
 - `src/`: código do bot.
-- `supabase/migrations/`: banco (jogos, times, partidas, filas, rankings, punições), herdado do antigo site e que será ligado ao bot nas próximas etapas.
-- `legacy/`: módulos do antigo site (FACEIT, Steam, RSI) guardados para serem portados.
+- `supabase/migrations/`: banco (jogos, times, campeonatos, partidas, rankings, punições), que será ligado ao RJVALS nas próximas etapas.
+
+O antigo site RIO ESPORTS pode ser consultado pela tag `site-rioesports-final`.
