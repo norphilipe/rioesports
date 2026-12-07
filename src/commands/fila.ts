@@ -108,6 +108,12 @@ export const fila: Command = {
         { name: "Time B", value: list(drawn.slice(half)), inline: true },
       )
       .setFooter({ text: "Times sorteados. Use /fila para abrir uma nova fila." });
-    await interaction.update({ embeds: [embed], components: [] });
+    try {
+      await interaction.update({ embeds: [embed], components: [] });
+    } catch (error) {
+      // Se o Discord não aplicar o resultado, devolve a fila para ninguém perder a vaga.
+      if (!queues.has(interaction.channelId)) queues.set(interaction.channelId, queue);
+      throw error;
+    }
   },
 };
