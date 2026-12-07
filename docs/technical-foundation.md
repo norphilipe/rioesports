@@ -1,4 +1,4 @@
-# RIO ESPORTS — Fundação técnica
+# RJVALS (antigo RIO ESPORTS): Fundação técnica do banco
 
 Esta etapa consolida a base para a evolução da plataforma sem implementar ainda o matchmaking.
 
