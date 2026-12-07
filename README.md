@@ -35,17 +35,49 @@ Ao iniciar, o bot registra os comandos sozinho. Com `DISCORD_GUILD_ID`, eles apa
 
 Para desenvolver com recarga automática: `npm run dev`.
 
-## Hospedar no Railway (ficar online 24h)
+## Hospedar de graça no Oracle Cloud (Always Free)
 
-O Railway detecta tudo sozinho: Node 22 (por `engines` e `.node-version`), roda `npm run build` e inicia com `npm start`. Não é preciso abrir porta nem domínio.
+O RJVALS roda numa máquina virtual gratuita da Oracle, ligada 24h.
 
-1. Entre em <https://railway.com> com a sua conta do GitHub.
-2. **New Project > Deploy from GitHub repo** e escolha este repositório.
-3. No serviço criado, aba **Variables**, adicione `DISCORD_TOKEN`, `DISCORD_CLIENT_ID` e `DISCORD_GUILD_ID`.
-4. Aguarde o deploy. Em **Deployments > View logs** deve aparecer `RJVALS online como ...`.
-5. No Discord, digite `/ping`.
+### 1. Criar a conta
+1. Acesse <https://www.oracle.com/cloud/free/> e clique em **Start for free**.
+2. Escolha a **Home Region** mais perto (ex.: Brazil East (Sao Paulo)). Ela não pode ser trocada depois.
+3. A Oracle pede um cartão só para verificar a identidade. Enquanto a conta ficar no plano **Free Tier** (não clique em *Upgrade to Pay As You Go*), recursos marcados como **Always Free** não são cobrados.
 
-Cada merge na `main` gera um deploy novo automaticamente.
+### 2. Criar a máquina virtual
+1. No painel, **Compute > Instances > Create instance**.
+2. **Image**: Canonical Ubuntu 24.04. **Shape**: *Change shape* > **Specialty and previous generation** > **VM.Standard.E2.1.Micro** (tem a etiqueta *Always Free-eligible*).
+3. Em **Add SSH keys**, deixe *Generate a key pair for me* e clique em **Save private key** (guarde o arquivo `.key`).
+4. Clique em **Create** e espere ficar **Running**. Anote o **Public IP address**.
+
+Não é preciso abrir nenhuma porta: o bot só faz conexões de saída para o Discord.
+
+### 3. Acessar a máquina (Windows)
+No PowerShell, na pasta onde está o arquivo `.key`:
+
+```powershell
+ssh -i .\ssh-key-AAAA-MM-DD.key ubuntu@IP_PUBLICO
+```
+
+Na primeira vez, digite `yes`. Se reclamar de permissão do arquivo, use o *Cloud Shell* do próprio painel da Oracle.
+
+### 4. Instalar e ligar o RJVALS
+Já dentro da máquina, rode:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/norphilipe/rjvals/main/deploy/setup.sh | bash
+```
+
+O script instala Node 22, baixa o código, compila e pede o **DISCORD_TOKEN** (não aparece na tela), o Application ID e o ID do servidor. O token fica só na máquina, no arquivo `~/rjvals/.env`. O bot vira um serviço que reinicia sozinho se cair ou se a máquina reiniciar.
+
+Comandos úteis na máquina:
+
+- Ver o log: `journalctl -u rjvals -f` (saia com Ctrl+C)
+- Atualizar depois de um merge na `main`: `~/rjvals/deploy/update.sh`
+- Reiniciar: `sudo systemctl restart rjvals`
+
+### Atenção
+A Oracle pode **desligar** máquinas Always Free que ficam ociosas por 7 dias (uso de CPU e rede abaixo de 20%). Se o bot sumir do Discord, entre no painel e clique em **Start** na instância: o RJVALS liga sozinho junto.
 
 ## Estrutura
 
