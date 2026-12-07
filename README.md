@@ -1,79 +1,50 @@
-# RIO ESPORTS
+# RJVALS
 
-Plataforma competitiva de esports voltada à comunidade do Rio de Janeiro.
+Bot de Discord para partidas customizadas de esports.
 
-## Principais módulos
+## Comandos
 
-- autenticação e perfis de jogadores;
-- equipes e campeonatos;
-- matchmaking competitivo;
-- integração operacional com FACEIT;
-- integração de identidade competitiva com Steam;
-- ranking e estatísticas;
-- painel administrativo;
-- moderação e restrições competitivas;
-- notícias e conteúdo da plataforma.
+| Comando  | O que faz |
+| -------- | --------- |
+| `/fila`  | Abre uma fila no canal com botões **Entrar** e **Sair**. Quando enche (10 por padrão), sorteia dois times. |
+| `/ping`  | Mostra se o bot está online. |
+| `/ajuda` | Lista os comandos. |
 
-## Arquitetura
+Nesta primeira versão a fila fica em memória: se o bot reiniciar, as filas abertas somem.
 
-- **Aplicação:** Next.js + TypeScript
-- **Banco e autenticação:** Supabase
-- **Deploy:** Cloudflare Workers via OpenNext
-- **Automação:** GitHub Actions
+## Configurar o bot no Discord
 
-## Desenvolvimento local
+1. Em <https://discord.com/developers/applications>, abra a aplicação do RJVALS.
+2. **General Information**: copie o *Application ID* (vai em `DISCORD_CLIENT_ID`).
+3. **Bot**: clique em *Reset Token* e copie o token (vai em `DISCORD_TOKEN`). Guarde só no `.env` ou no painel da hospedagem. Nunca cole em chat nem faça commit.
+4. **Installation** (ou **OAuth2 > URL Generator**): marque os escopos `bot` e `applications.commands`, e as permissões *View Channels*, *Send Messages* e *Embed Links*. Abra o link gerado e adicione o bot ao seu servidor.
+5. No Discord, ligue *Configurações > Avançado > Modo desenvolvedor*, clique com o botão direito no servidor e use *Copiar ID* (vai em `DISCORD_GUILD_ID`).
 
-### 1. Instale as dependências
+## Rodar no seu computador
+
+Requer Node.js 22 ou mais novo.
 
 ```bash
+cp .env.example .env   # preencha os valores
 npm install
-```
-
-### 2. Configure o ambiente
-
-Copie `.env.example` para `.env.local` e preencha as variáveis necessárias.
-
-```bash
-cp .env.example .env.local
-```
-
-Nunca envie `.env.local` ou segredos reais ao GitHub.
-
-### 3. Execute a aplicação
-
-```bash
-npm run dev
-```
-
-## Validação
-
-Antes de abrir um pull request, execute:
-
-```bash
-npm run lint
-npm run typecheck
 npm run build
-npm run build:next
+npm start
 ```
 
-O GitHub Actions executa essas validações automaticamente em pull requests e na branch `main`.
+Ao iniciar, o bot registra os comandos sozinho. Com `DISCORD_GUILD_ID`, eles aparecem na hora nesse servidor.
 
-## Deploy
+Para desenvolver com recarga automática: `npm run dev`.
 
-Pushes para `main` acionam o pipeline de deploy para a Cloudflare.
+## Hospedar (ficar online 24h)
 
-Os segredos de infraestrutura devem permanecer configurados exclusivamente no provedor correspondente e nunca no código-fonte.
+O bot precisa de um processo sempre ligado. Qualquer serviço que rode Node 22 serve, por exemplo Railway ou Fly.io:
 
-## Banco de dados
+- Comando de build: `npm ci && npm run build`
+- Comando de start: `npm start`
+- Variáveis: as mesmas do `.env.example`, cadastradas no painel do serviço.
 
-As alterações estruturais ficam em `supabase/migrations/`.
+## Estrutura
 
-Migrations históricas devem ser tratadas como imutáveis quando já aplicadas em produção. Novas alterações devem ser adicionadas como novas migrations para preservar a rastreabilidade dos ambientes.
-
-## Administração e moderação
-
-Operações administrativas sensíveis devem ser protegidas no servidor e/ou no banco. A interface administrativa não deve ser a única camada de autorização.
-
-## Integrações externas
-
-A disponibilidade operacional de integrações externas depende da configuração das respectivas credenciais e segredos nos ambientes de produção. Consulte `.env.example` para identificar as variáveis esperadas pela aplicação.
+- `src/`: código do bot.
+- `supabase/migrations/`: banco (jogos, times, partidas, filas, rankings, punições), herdado do antigo site e que será ligado ao bot nas próximas etapas.
+- `legacy/`: módulos do antigo site (FACEIT, Steam, RSI) guardados para serem portados.
