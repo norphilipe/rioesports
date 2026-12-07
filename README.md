@@ -35,13 +35,17 @@ Ao iniciar, o bot registra os comandos sozinho. Com `DISCORD_GUILD_ID`, eles apa
 
 Para desenvolver com recarga automática: `npm run dev`.
 
-## Hospedar (ficar online 24h)
+## Hospedar no Railway (ficar online 24h)
 
-O bot precisa de um processo sempre ligado. Qualquer serviço que rode Node 22 serve, por exemplo Railway ou Fly.io:
+O Railway detecta tudo sozinho: Node 22 (por `engines` e `.node-version`), roda `npm run build` e inicia com `npm start`. Não é preciso abrir porta nem domínio.
 
-- Comando de build: `npm ci && npm run build`
-- Comando de start: `npm start`
-- Variáveis: as mesmas do `.env.example`, cadastradas no painel do serviço.
+1. Entre em <https://railway.com> com a sua conta do GitHub.
+2. **New Project > Deploy from GitHub repo** e escolha este repositório.
+3. No serviço criado, aba **Variables**, adicione `DISCORD_TOKEN`, `DISCORD_CLIENT_ID` e `DISCORD_GUILD_ID`.
+4. Aguarde o deploy. Em **Deployments > View logs** deve aparecer `RJVALS online como ...`.
+5. No Discord, digite `/ping`.
+
+Cada merge na `main` gera um deploy novo automaticamente.
 
 ## Estrutura
 
