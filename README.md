@@ -50,6 +50,6 @@ Cada merge na `main` gera um deploy novo automaticamente.
 ## Estrutura
 
 - `src/`: código do bot.
-- `supabase/migrations/`: banco (jogos, times, campeonatos, partidas, rankings, punições), que será ligado ao RJVALS nas próximas etapas.
+O banco de dados dos torneios será criado do zero numa próxima etapa.
 
-O antigo site RIO ESPORTS pode ser consultado pela tag `site-rioesports-final`.
+O antigo site RIO ESPORTS continua no histórico do Git (commit `6b0a6ca`), e a primeira tentativa de integração com o Discord está no PR #131.
