@@ -1,0 +1,17 @@
+[Unit]
+Description=RJVALS (bot de Discord)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=/usr/bin/node --env-file=.env dist/index.js
+Restart=always
+RestartSec=5
+# Limita a memória para não travar a VM gratuita de 1 GB.
+MemoryMax=600M
+
+[Install]
+WantedBy=multi-user.target
